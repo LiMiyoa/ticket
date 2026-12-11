@@ -1,0 +1,20 @@
+.result.ok {
+  border-left: 8rpx solid #14a05a;
+}
+
+.result.fail {
+  border-left: 8rpx solid #e34d59;
+}
+
+.result-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.result.ok .result-title {
+  color: #14a05a;
+}
+
+.result.fail .result-title {
+  color: #e34d59;
+}

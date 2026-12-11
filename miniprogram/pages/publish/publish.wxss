@@ -1,0 +1,8 @@
+.mine-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f1f5;
+}
+
+.mine-item:last-child {
+  border-bottom: none;
+}

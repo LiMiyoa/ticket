@@ -1,0 +1,22 @@
+{
+  "description": "校园活动预约与电子票核销平台",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "nodeModules": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "wxeecfe4bd27eb80f7",
+  "projectname": "campus-ticket-platform",
+  "simulatorType": "wechat",
+  "condition": {}
+}

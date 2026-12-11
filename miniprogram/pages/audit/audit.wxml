@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="container">
+    <view class="card" wx:if="{{!loading && list.length === 0}}">
+      <view class="empty">暂无待审核活动</view>
+      <view class="hint mt8" style="text-align:center">主办方提交活动后会出现在这里</view>
+    </view>
+
+    <view class="card order" wx:for="{{list}}" wx:key="id">
+      <view class="row-between">
+        <view class="title ellipsis">{{item.title}}</view>
+        <view class="tag tag-orange">待审核</view>
+      </view>
+      <view class="sub mt8">{{item.category}} · {{item.organizerName || '主办方'}}</view>
+      <view class="sub mt8">{{item.startText}} · {{item.location}}</view>
+      <view class="sub mt8">名额 {{item.capacity}} · 诚信分 ≥ {{item.minCredit}}</view>
+      <view class="row mt16">
+        <view class="btn ghost btn-sm" data-id="{{item.id}}" bindtap="reject"
+              style="flex:1;margin-right:16rpx">驳回</view>
+        <view class="btn btn-sm" data-id="{{item.id}}" bindtap="pass" style="flex:1">通过并发布</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="empty">加载中…</view>
+    <view wx:if="{{!loading && list.length > 0 && finished}}" class="empty">没有更多待审核活动了</view>
+  </view>
+</view>

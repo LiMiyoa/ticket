@@ -1,0 +1,50 @@
+<view class="page">
+  <view class="container">
+    <view class="card">
+      <view class="title">扫码 / 输入票号核销</view>
+      <view class="field mt16">
+        <view class="field-label">票号</view>
+        <input class="field-input"
+               value="{{ticketCode}}"
+               bindinput="onInput"
+               placeholder="18 位票号，字母不区分大小写"
+               confirm-type="done"
+               bindconfirm="submit" />
+      </view>
+      <view class="row mt24">
+        <view class="btn ghost btn-sm" bindtap="scan" style="flex:1;margin-right:16rpx">扫描二维码</view>
+        <view class="btn btn-sm" bindtap="submit" style="flex:1">确认核销</view>
+      </view>
+    </view>
+
+    <view class="card result {{result.success ? 'ok' : 'fail'}}" wx:if="{{result}}">
+      <view class="result-title">{{result.success ? '核销成功' : '核销失败'}}</view>
+      <view class="hint mt8">{{result.message}}</view>
+      <block wx:if="{{result.success}}">
+        <view class="field mt16">
+          <view class="field-label">活动</view>
+          <view class="field-input">{{result.activityTitle}}</view>
+        </view>
+        <view class="field">
+          <view class="field-label">地点</view>
+          <view class="field-input">{{result.activityLocation}}</view>
+        </view>
+        <view class="field">
+          <view class="field-label">票号</view>
+          <view class="field-input">{{result.ticketCode}}</view>
+        </view>
+        <view class="field">
+          <view class="field-label">核销时间</view>
+          <view class="field-input">{{result.checkedAt}}</view>
+        </view>
+      </block>
+    </view>
+
+    <view class="card">
+      <view class="title">核销说明</view>
+      <view class="hint mt8">· 核销成功后，报名时扣除的 5 分诚信保证金会立即返还</view>
+      <view class="hint">· 同一张票只能核销一次，重复扫码会提示「已核销」</view>
+      <view class="hint">· 核销与积分返还在同一个 Seata 全局事务中，失败则一起回滚</view>
+    </view>
+  </view>
+</view>

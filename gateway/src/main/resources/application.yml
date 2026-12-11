@@ -1,0 +1,68 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  boot:
+    admin:
+      client:
+        url: ${SBA_URL:http://127.0.0.1:8090}
+        instance:
+          prefer-ip: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+          lower-case-service-id: true
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 15s
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/user/**
+        - id: activity-service
+          uri: lb://activity-service
+          predicates:
+            - Path=/api/activity/**
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/order/**
+        - id: credit-service
+          uri: lb://credit-service
+          predicates:
+            - Path=/api/credit/**
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      eager: false
+
+ticket:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expire-seconds: 604800
+    issuer: campus-ticket-platform
+    header: Authorization
+    prefix: "Bearer "
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.campus.ticket: info
+    org.springframework.cloud.gateway: info

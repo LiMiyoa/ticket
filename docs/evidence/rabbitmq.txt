@@ -1,0 +1,12 @@
+﻿Enabled plugins:
+  [E*] rabbitmq_delayed_message_exchange 3.12.0
+  [E*] rabbitmq_management               3.12.12
+  [e*] rabbitmq_management_agent         3.12.12
+
+Exchanges:
+  campus.order.delay.exchange type=x-delayed-message durable=True publish_in=15
+  campus.order.dlx.exchange type=direct durable=True publish_in=
+
+Queues:
+  campus.order.delay.queue messages=0 consumers=1
+  campus.order.dlq messages=0 consumers=0

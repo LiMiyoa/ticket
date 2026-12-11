@@ -1,0 +1,7 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.campus.ticket.common.config.JwtAutoConfiguration,\
+com.campus.ticket.common.config.CommonAutoConfiguration,\
+com.campus.ticket.common.config.WebSecurityAutoConfiguration,\
+com.campus.ticket.common.config.MybatisPlusAutoConfiguration,\
+com.campus.ticket.common.config.SeataXidAutoConfiguration,\
+com.campus.ticket.common.config.JacksonAutoConfiguration

@@ -1,0 +1,253 @@
+name: campus-ticket
+
+# 默认只启动中间件：
+#   docker compose up -d
+# 连同 6 个 Spring Boot 服务一起启动（需先 mvn package）：
+#   docker compose --profile app up -d
+
+services:
+
+  # ---------------- 中间件 ----------------
+  mysql:
+    image: mysql:8.0.36
+    container_name: campus-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\"" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: campus-redis
+    restart: unless-stopped
+    command: [ "redis-server", "--appendonly", "yes" ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: campus-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+    ports:
+      - "8848:8848"   # 控制台 / HTTP
+      - "9848:9848"   # 2.x gRPC
+    volumes:
+      - nacos-data:/home/nacos/data
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://127.0.0.1:8848/nacos/v1/console/health/readiness" ]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+
+  rabbitmq:
+    build:
+      context: ./rabbitmq
+    image: campus/rabbitmq:3.12-delayed
+    container_name: campus-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      TZ: Asia/Shanghai
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # 管理台
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  seata-server:
+    image: seataio/seata-server:1.7.0
+    container_name: campus-seata
+    restart: unless-stopped
+    environment:
+      SEATA_PORT: 8091
+      STORE_MODE: file
+      TZ: Asia/Shanghai
+    ports:
+      - "8091:8091"
+      - "7091:7091"
+    volumes:
+      - seata-data:/root/seata-server/sessionStore
+
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: campus-sentinel
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Dserver.port=8858 -Dcsp.sentinel.dashboard.server=localhost:8858 -Dproject.name=sentinel-dashboard"
+    ports:
+      - "8858:8858"    # 控制台 sentinel / sentinel
+
+  # ---------------- 业务服务（profile: app） ----------------
+  gateway:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+      args:
+        JAR_FILE: gateway/target/gateway-1.0.0.jar
+    container_name: campus-gateway
+    restart: unless-stopped
+    depends_on:
+      - nacos
+      - redis
+    environment:
+      NACOS_ADDR: nacos:8848
+      SENTINEL_DASHBOARD: sentinel:8858
+      SBA_URL: http://host.docker.internal:8090
+      JWT_SECRET: ${JWT_SECRET}
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8080:8080"
+
+  user-service:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+      args:
+        JAR_FILE: user-service/target/user-service-1.0.0.jar
+    container_name: campus-user
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - redis
+      - nacos
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      NACOS_ADDR: nacos:8848
+      SENTINEL_DASHBOARD: sentinel:8858
+      SBA_URL: http://host.docker.internal:8090
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      DRUID_PASSWORD: ${DRUID_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8081:8081"
+
+  activity-service:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+      args:
+        JAR_FILE: activity-service/target/activity-service-1.0.0.jar
+    container_name: campus-activity
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - redis
+      - nacos
+      - seata-server
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      NACOS_ADDR: nacos:8848
+      SEATA_ADDR: seata-server:8091
+      SENTINEL_DASHBOARD: sentinel:8858
+      SBA_URL: http://host.docker.internal:8090
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      DRUID_PASSWORD: ${DRUID_PASSWORD}
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8082:8082"
+
+  credit-service:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+      args:
+        JAR_FILE: credit-service/target/credit-service-1.0.0.jar
+    container_name: campus-credit
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - nacos
+      - seata-server
+    environment:
+      MYSQL_HOST: mysql
+      NACOS_ADDR: nacos:8848
+      SEATA_ADDR: seata-server:8091
+      SENTINEL_DASHBOARD: sentinel:8858
+      SBA_URL: http://host.docker.internal:8090
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      DRUID_PASSWORD: ${DRUID_PASSWORD}
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8083:8083"
+
+  order-service:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+      args:
+        JAR_FILE: order-service/target/order-service-1.0.0.jar
+    container_name: campus-order
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - redis
+      - nacos
+      - rabbitmq
+      - seata-server
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      NACOS_ADDR: nacos:8848
+      SEATA_ADDR: seata-server:8091
+      RABBITMQ_HOST: rabbitmq
+      SENTINEL_DASHBOARD: sentinel:8858
+      SBA_URL: http://host.docker.internal:8090
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      TICKET_SECRET: ${TICKET_SECRET}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      DRUID_PASSWORD: ${DRUID_PASSWORD}
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8084:8084"
+
+volumes:
+  mysql-data:
+  redis-data:
+  nacos-data:
+  rabbitmq-data:
+  seata-data:

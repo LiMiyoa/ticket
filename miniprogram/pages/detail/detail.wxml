@@ -1,0 +1,50 @@
+<view class="page" wx:if="{{activity}}">
+  <view class="hero">
+    <view class="hero-title">{{activity.title}}</view>
+    <view class="hero-sub">{{activity.category}} · {{activity.organizerName || '校学生会'}}</view>
+    <view class="hero-tags">
+      <view class="tag tag-orange" wx:if="{{activity.isHot === 1}}">热门活动 · 诚信分 ≥ {{activity.minCredit}}</view>
+      <view class="tag tag-blue">{{activity.countdown}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view class="card">
+      <view class="field">
+        <view class="field-label">活动时间</view>
+        <view class="field-input">{{activity.startText}} ~ {{activity.endText}}</view>
+      </view>
+      <view class="field">
+        <view class="field-label">活动地点</view>
+        <view class="field-input">{{activity.location}}</view>
+      </view>
+      <view class="field">
+        <view class="field-label">剩余名额</view>
+        <view class="field-input">{{activity.remaining}} / {{activity.capacity}}</view>
+      </view>
+      <view class="field">
+        <view class="field-label">诚信保证金</view>
+        <view class="field-input">5 分（核销后返还）</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="title">活动介绍</view>
+      <view class="desc mt16">{{activity.description || '暂无介绍'}}</view>
+    </view>
+
+    <view class="card">
+      <view class="title">报名须知</view>
+      <view class="hint mt16">1. 报名即扣除 5 分诚信保证金；</view>
+      <view class="hint">2. 活动开始前 2 小时可自由取消，保证金全额返还；</view>
+      <view class="hint">3. 现场扫码核销后保证金返还；</view>
+      <view class="hint">4. 活动结束仍未核销视为爽约，保证金不退并额外扣 5 分。</view>
+    </view>
+  </view>
+
+  <view class="footer">
+    <view class="btn {{activity.remaining <= 0 || activity.status !== 2 ? 'disabled' : ''}}" bindtap="enroll">
+      {{activity.remaining <= 0 ? '名额已满' : (activity.status !== 2 ? '暂不可报名' : '立即报名')}}
+    </view>
+  </view>
+</view>

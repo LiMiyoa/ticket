@@ -1,0 +1,53 @@
+.score-card {
+  background: linear-gradient(135deg, #2b6de8, #4f8ef7);
+  color: #ffffff;
+  padding: 56rpx 32rpx 64rpx;
+  text-align: center;
+}
+
+.score-label {
+  font-size: 26rpx;
+  opacity: 0.85;
+}
+
+.score-value {
+  font-size: 96rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.score-level {
+  font-size: 28rpx;
+}
+
+.score-tip {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
+.log-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f1f5;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-biz {
+  font-size: 28rpx;
+}
+
+.log-amount {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.log-amount.plus {
+  color: #14a05a;
+}
+
+.log-amount.minus {
+  color: #e34d59;
+}

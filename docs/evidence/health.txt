@@ -1,0 +1,6 @@
+﻿port 8080 -> UP | db= redis=
+port 8081 -> UP | db=UP redis=UP
+port 8082 -> UP | db=UP redis=UP
+port 8083 -> UP | db=UP redis=
+port 8084 -> UP | db=UP redis=UP
+port 8090 -> UP | db= redis=

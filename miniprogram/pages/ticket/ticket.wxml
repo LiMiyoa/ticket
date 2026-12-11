@@ -1,0 +1,45 @@
+<view class="page" wx:if="{{order}}">
+  <view class="ticket">
+    <view class="ticket-head">
+      <view class="ticket-title">{{order.activityTitle}}</view>
+      <view class="ticket-status">{{order.statusText}}</view>
+    </view>
+
+    <view class="qr-box" wx:if="{{order.status === 'PENDING_CHECKIN'}}">
+      <image wx:if="{{qrBase64}}" class="qr" src="{{qrBase64}}" mode="aspectFit" bindtap="preview" />
+      <view wx:else class="qr-placeholder">二维码生成中…</view>
+      <view class="qr-tip">入场时请出示该二维码，由检票员扫码核销</view>
+    </view>
+
+    <view class="qr-box" wx:else>
+      <view class="status-big">{{order.statusText}}</view>
+      <view class="qr-tip">
+        {{order.status === 'CHECKED_IN' ? '已核销，诚信保证金已返还' : (order.status === 'CANCELLED' ? '报名已取消' : '未按时核销，已判定爽约')}}
+      </view>
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="field">
+      <view class="field-label">票号</view>
+      <view class="field-input">{{order.ticketCode}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">时间</view>
+      <view class="field-input">{{order.startText}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">地点</view>
+      <view class="field-input">{{order.activityLocation}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">订单号</view>
+      <view class="field-input">{{order.orderNo}}</view>
+    </view>
+  </view>
+
+  <view class="container" wx:if="{{order.cancelable}}">
+    <view class="btn ghost" bindtap="cancel">取消报名</view>
+    <view class="hint mt16" style="text-align:center">活动开始前 2 小时可取消</view>
+  </view>
+</view>

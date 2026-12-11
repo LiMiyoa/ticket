@@ -1,0 +1,29 @@
+.tabs {
+  white-space: nowrap;
+  background: #ffffff;
+  padding: 16rpx 24rpx;
+}
+
+.tab {
+  display: inline-block;
+  padding: 10rpx 28rpx;
+  margin-right: 12rpx;
+  border-radius: 100rpx;
+  font-size: 26rpx;
+  color: #5b606b;
+  background: #f5f6fa;
+}
+
+.tab.active {
+  background: #2b6de8;
+  color: #ffffff;
+}
+
+.order-title {
+  max-width: 420rpx;
+}
+
+.link {
+  color: #2b6de8;
+  font-size: 24rpx;
+}

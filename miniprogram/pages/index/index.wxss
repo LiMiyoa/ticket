@@ -1,0 +1,55 @@
+.page {
+  min-height: 100vh;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background: #ffffff;
+}
+
+.search-input {
+  flex: 1;
+  height: 72rpx;
+  background: #f5f6fa;
+  border-radius: 36rpx;
+  padding: 0 28rpx;
+  font-size: 26rpx;
+}
+
+.search-btn {
+  margin-left: 20rpx;
+  color: #2b6de8;
+  font-size: 28rpx;
+}
+
+.cate-scroll {
+  white-space: nowrap;
+  background: #ffffff;
+  padding: 0 24rpx 20rpx;
+}
+
+.cate {
+  display: inline-block;
+  padding: 10rpx 30rpx;
+  margin-right: 16rpx;
+  border-radius: 100rpx;
+  background: #f5f6fa;
+  color: #5b606b;
+  font-size: 26rpx;
+}
+
+.cate.active {
+  background: #2b6de8;
+  color: #ffffff;
+}
+
+.act-title {
+  max-width: 460rpx;
+}
+
+.countdown {
+  color: #f08c1c;
+  font-size: 24rpx;
+}

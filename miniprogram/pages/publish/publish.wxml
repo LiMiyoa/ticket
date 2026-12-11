@@ -1,0 +1,96 @@
+<view class="page">
+  <view class="container">
+    <view class="card">
+      <view class="title">发布新活动</view>
+
+      <view class="field">
+        <view class="field-label">活动标题</view>
+        <input class="field-input" data-field="title" value="{{title}}" bindinput="onInput" placeholder="例如：2025 校园歌手大赛" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">活动分类</view>
+        <picker class="field-input" mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategory">
+          <view>{{categories[categoryIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">活动地点</view>
+        <input class="field-input" data-field="location" value="{{location}}" bindinput="onInput" placeholder="例如：大学生活动中心" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">开始时间</view>
+        <view class="field-input row">
+          <picker mode="date" value="{{startDate}}" data-field="startDate" bindchange="onDate">
+            <view>{{startDate}}</view>
+          </picker>
+          <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="onDate">
+            <view style="margin-left:16rpx">{{startTime}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">结束时间</view>
+        <view class="field-input row">
+          <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="onDate">
+            <view>{{endDate}}</view>
+          </picker>
+          <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="onDate">
+            <view style="margin-left:16rpx">{{endTime}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">活动名额</view>
+        <input class="field-input" type="number" data-field="capacity" value="{{capacity}}" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">热门活动</view>
+        <view class="field-input">
+          <switch checked="{{hot}}" color="#2b6de8" bindchange="onSwitch" />
+          <text class="hint" style="margin-left:16rpx">热门活动需满足最低诚信分</text>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">最低诚信分</view>
+        <input class="field-input" type="number" data-field="minCredit" value="{{minCredit}}" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">活动介绍</view>
+        <textarea class="field-input" data-field="description" value="{{description}}" bindinput="onInput"
+                  placeholder="活动流程、参与要求等" maxlength="500" style="height:160rpx" />
+      </view>
+
+      <view class="btn mt24" bindtap="submit">保存并提交审核</view>
+      <view class="hint mt16" style="text-align:center">提交后需管理员审核通过才会在首页展示</view>
+    </view>
+
+    <view class="card">
+      <view class="title">我发布的活动</view>
+      <view wx:for="{{mine}}" wx:key="id" class="mine-item">
+        <view class="row-between">
+          <view class="ellipsis" style="max-width:420rpx">{{item.title}}</view>
+          <view class="tag {{item.status === 2 ? 'tag-green' : (item.status === 3 ? 'tag-red' : 'tag-gray')}}">
+            {{item.statusText}}
+          </view>
+        </view>
+        <view class="row-between mt8">
+          <view class="sub">{{item.timeText}} · {{item.location}}</view>
+          <view class="sub">{{item.remaining}}/{{item.capacity}}</view>
+        </view>
+        <view class="mt8" wx:if="{{item.status === 0 || item.status === 3}}">
+          <view class="btn ghost btn-sm" data-id="{{item.id}}" bindtap="submitAudit">提交审核</view>
+        </view>
+        <view class="hint mt8" wx:if="{{item.auditRemark}}">驳回原因：{{item.auditRemark}}</view>
+      </view>
+      <view wx:if="{{mine.length === 0}}" class="empty">还没有发布过活动</view>
+    </view>
+  </view>
+</view>

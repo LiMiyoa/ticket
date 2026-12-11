@@ -1,0 +1,57 @@
+.profile {
+  display: flex;
+  align-items: center;
+  padding: 48rpx 32rpx;
+  background: linear-gradient(135deg, #2b6de8, #4f8ef7);
+  color: #ffffff;
+}
+
+.avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  text-align: center;
+  line-height: 112rpx;
+  font-size: 44rpx;
+  margin-right: 24rpx;
+}
+
+.nickname {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.roles {
+  margin-top: 12rpx;
+}
+
+.role-tag {
+  margin-right: 12rpx;
+}
+
+.menu {
+  padding: 0 28rpx;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f1f5;
+  font-size: 28rpx;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.arrow {
+  color: #b6bbc4;
+  font-size: 24rpx;
+}
+
+.danger {
+  color: #e34d59;
+}

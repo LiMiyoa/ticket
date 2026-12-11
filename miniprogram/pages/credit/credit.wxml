@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="score-card">
+    <view class="score-label">我的诚信分</view>
+    <view class="score-value">{{account ? account.score : '--'}}</view>
+    <view class="score-level">{{account ? account.levelText : ''}}</view>
+    <view class="score-tip">低于 {{account ? account.hotActivityThreshold : 60}} 分不能报名热门活动</view>
+  </view>
+
+  <view class="container">
+    <view class="card">
+      <view class="title">积分规则</view>
+      <view wx:for="{{rules}}" wx:key="*this" class="hint mt8">· {{item}}</view>
+      <view wx:if="{{rules.length === 0}}" class="hint mt8">· 报名扣 5 分，核销返还；爽约不退并额外扣 5 分</view>
+    </view>
+
+    <view class="card">
+      <view class="title">积分流水</view>
+      <view wx:for="{{logs}}" wx:key="id" class="log-item">
+        <view class="row-between">
+          <view class="log-biz">{{item.bizText}}</view>
+          <view class="log-amount {{item.positive ? 'plus' : 'minus'}}">{{item.amountText}}</view>
+        </view>
+        <view class="row-between mt8">
+          <view class="sub">{{item.timeText}}</view>
+          <view class="sub">余额 {{item.balance}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!loading && logs.length === 0}}" class="empty">暂无流水记录</view>
+    </view>
+  </view>
+</view>

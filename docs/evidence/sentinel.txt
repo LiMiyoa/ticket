@@ -1,0 +1,5 @@
+Sentinel param-flow test: 200 concurrent GET /api/activity/detail/1
+ok(code=0): 196
+limited(code=5001): 4
+error: 0
+time: 2026-10-27 19:37:18

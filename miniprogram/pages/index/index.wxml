@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="search-bar">
+    <input class="search-input"
+           placeholder="搜索活动名称 / 地点"
+           value="{{keyword}}"
+           bindinput="onSearchInput"
+           confirm-type="search"
+           bindconfirm="onSearch" />
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <scroll-view class="cate-scroll" scroll-x="true" show-scrollbar="false">
+    <view class="cate {{category === '' ? 'active' : ''}}" data-code="" bindtap="onCategory">全部</view>
+    <view wx:for="{{categories}}"
+          wx:key="code"
+          class="cate {{category === item.code ? 'active' : ''}}"
+          data-code="{{item.code}}"
+          bindtap="onCategory">{{item.label}}</view>
+  </scroll-view>
+
+  <view class="container">
+    <view wx:for="{{list}}"
+          wx:key="id"
+          class="card act"
+          data-id="{{item.id}}"
+          bindtap="goDetail">
+      <view class="row-between">
+        <view class="title ellipsis act-title">{{item.title}}</view>
+        <view class="tag tag-orange" wx:if="{{item.isHot === 1}}">热门</view>
+      </view>
+      <view class="sub mt8">{{item.category}} · {{item.location}}</view>
+      <view class="sub mt8">{{item.startText}}</view>
+      <view class="row-between mt16">
+        <view class="countdown">{{item.countdown}}</view>
+        <view class="row">
+          <view class="tag {{item.remaining > 0 ? 'tag-blue' : 'tag-gray'}}">
+            {{item.remaining > 0 ? '余 ' + item.remaining + ' / ' + item.capacity : '已满员'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="empty">加载中…</view>
+    <view wx:if="{{!loading && list.length === 0}}" class="empty">暂无活动，换个分类看看吧</view>
+    <view wx:if="{{finished && list.length > 0}}" class="empty">没有更多了</view>
+  </view>
+</view>

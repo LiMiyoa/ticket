@@ -1,0 +1,2 @@
+﻿Nacos services: gateway, user-service, activity-service, credit-service, order-service
+count: 5
